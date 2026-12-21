@@ -10,14 +10,14 @@ button{font:inherit;cursor:pointer} #app{max-width:1100px;margin:0 auto;padding:
 .bg.sunset{filter:sepia(.45) saturate(1.5) hue-rotate(-18deg) brightness(.92)}
 .bg.night{filter:brightness(.5) saturate(.8) hue-rotate(18deg)}
 .bg.rain{filter:saturate(.55) brightness(.82)}
-.rewardImg{height:min(54dvh,600px);width:auto;max-width:92vw;border-radius:20px;border:3px solid #2b1230;box-shadow:0 14px 34px #0006}.bg:before,.bg:after{content:"";position:absolute;border-radius:50%;background:#ffffff55}
+.rewardImg{height:min(46dvh,520px);width:min(430px,92vw);object-fit:cover;object-position:center 22%;border-radius:20px;border:3px solid #2b1230;box-shadow:0 14px 34px #0006}.bg:before,.bg:after{content:"";position:absolute;border-radius:50%;background:#ffffff55}
 .bg:before{width:420px;height:420px;right:-100px;top:-150px}.bg:after{width:280px;height:280px;left:-80px;bottom:90px}
 .sceneLabel{position:absolute;top:72px;left:18px;background:#0007;color:#fff;padding:6px 12px;border-radius:999px;font-size:13px;z-index:3}
 .top{position:relative;z-index:5;display:flex;gap:10px;align-items:center;padding:14px 16px;background:#ffffffcc;backdrop-filter:blur(8px)}
 .pill{background:#2b1230;color:#fff;border-radius:999px;padding:7px 12px;font-weight:700;font-size:14px;white-space:nowrap}
 .timerWrap{flex:1;height:16px;background:#0002;border-radius:999px;overflow:hidden}.timerBar{height:100%;width:100%;background:linear-gradient(90deg,#ff2e7e,#ffb020);transition:width .03s linear}
 .iconBtn{border:0;border-radius:999px;padding:8px 12px;background:#fff;font-weight:700}
-.char{position:relative;z-index:2;margin:10px auto 0;flex:1 1 auto;min-height:0;aspect-ratio:3/4;max-width:min(400px,88vw);filter:drop-shadow(0 16px 18px #0004)}
+.char{position:relative;z-index:2;margin:10px auto -84px;flex:1 1 auto;min-height:0;aspect-ratio:3/4;max-width:min(400px,88vw);filter:drop-shadow(0 16px 18px #0004)}
 .panel{position:relative;z-index:4;margin:12px 16px 16px;flex:0 0 auto;background:#fffffff2;border:3px solid #2b1230;border-radius:20px;padding:16px 18px;box-shadow:0 8px 0 #2b1230}
 .name{display:inline-block;background:#ff2e7e;color:#fff;font-weight:800;border-radius:999px;padding:4px 12px;margin-bottom:8px}
 .dialogue{font-size:clamp(18px,2.6vw,26px);font-weight:700;line-height:1.45;min-height:1.45em}
@@ -55,7 +55,7 @@ const HEROINES = {
 };
 const $=s=>document.querySelector(s), app=$("#app");
 let save=loadSave(), run=null, timerId=null, audioCtx=null, muted=false;
-function loadSave(){try{return Object.assign({discovered:[],totalDeaths:0,clears:{},noDeath:false},JSON.parse(localStorage.getItem("lovedeth_v1")||"{}"))}catch(e){return{discovered:[],totalDeaths:0,clears:{},noDeath:false}}}
+function loadSave(){try{return Object.assign({discovered:[],totalDeaths:0,clears:{},noDeath:false,knownCorrect:[],skipKnown:false},JSON.parse(localStorage.getItem("lovedeth_v1")||"{}"))}catch(e){return{discovered:[],totalDeaths:0,clears:{},noDeath:false,knownCorrect:[],skipKnown:false}}}
 function persist(){try{localStorage.setItem("lovedeth_v1",JSON.stringify(save))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function shareX(text){const u="https://x.com/intent/post?text="+encodeURIComponent(text)+(SITE_URL?"&url="+encodeURIComponent(SITE_URL):"");window.open(u,"_blank","noopener")}
@@ -67,6 +67,10 @@ function charSVG(id,expr="normal",cutout=true){
  if(cutout)return `<img src="${files[id]}-${expr}.webp" alt="${HEROINES[id].name}" style="width:100%;height:100%;object-fit:contain;object-position:bottom center;display:block;filter:drop-shadow(0 10px 14px #0005)">`;
  return `<img src="${files[id]}-${expr}.jpg" alt="${HEROINES[id].name}">`;
 }
+const INNER={
+H:["（幼馴染の朝は、今日も爆弾みたいに始まる）","（手作り朝ごはん。感想ひとつで命が決まるらしい）","（何か違う、と言われたら違うのだ。探せ、俺）","（近所の目と、ひなたの本音。どっちが地雷だ）","（教室で聞くには、あまりに危険な質問だ）","（黙ってて、と言われた。でも本当に黙っていいのか）","（弁当が2つ。片方にはハート。試されている）","（荷物持ち、という名のデートに違いない）","（幼馴染の終わりが、夕日の向こうに見えた）","（最後の答えで、明日の関係が決まる）"],
+S:["（曲がり角でぶつかる。それは物語の始まりの合図）","（今朝の彼女が、転校生として現れた）","（隣の席が空いている。運命は席順にも宿る）","（運命かどうかを、彼女は試している）","（傘がない。ここで間違えると、雨より冷たい）","（目を見ていて、と言われた。視線を外すな）","（転校の理由。答えはきっと、単純じゃない）","（偶然が重なれば、それはもう必然だ）","（屋上、放課後。物語の山場が近い）","（夕日の中で、最後の一言が待っている）"],
+R:["（高級車と生徒会長。初対面から格が違う）","（彼女が誰か、ではなく、どう見るかが問われている）","（生徒会の仕事。それは彼女の隣に立つ資格試験だ）","（紅茶ひとつで、距離が縮まることもある）","（自販機の前で、令嬢は少しだけ普通の女の子だった）","（一人で抱え込む彼女を、どう止める）","（返事はいらない、と言われた。その意味を考えろ）","（デートの噂。嫉妬をどう見せるかが勝負だ）","（ふさわしいかどうかは、言葉より態度だ）","（最後は、こちらから言う番だ）"]};
 function sceneBg(scene){
  const t=scene||"";
  let img="bg-classroom.jpg",cls="";
@@ -96,9 +100,10 @@ function title(){
  <div class="menu"><button class="big primary" id="start">▶ ゲーム開始</button>
  <button class="big" id="catalog">💀 死亡理由図鑑（${save.discovered.length}／64）</button>
  <button class="big" id="achieve">🏆 実績</button><button class="big" id="howto">？ 遊び方</button></div>
+ ${save.totalDeaths>=10?`<label class="small" style="display:block;margin:6px 0;font-weight:800;color:#2b1230"><input type="checkbox" id="skipKnown" ${save.skipKnown?"checked":""}> 正解済みの選択肢を飛ばす（累計10回死亡で解放）</label>`:""}
  <div class="small">累計死亡 ${save.totalDeaths}回 ／ クリア ${Object.keys(save.clears).length}／3人 ${save.noDeath?"／ 称号「恋愛の達人（なぜか生存）」":""}</div>
  </div></section>`;
- $("#start").onclick=startRun;$("#catalog").onclick=catalog;$("#achieve").onclick=achievements;$("#howto").onclick=howto;
+ $("#start").onclick=startRun;if($("#skipKnown"))$("#skipKnown").onchange=e=>{save.skipKnown=e.target.checked;persist()};$("#catalog").onclick=catalog;$("#achieve").onclick=achievements;$("#howto").onclick=howto;
 }
 function howto(){app.innerHTML=`<section class="stage"><div class="bg"></div><div class="card"><h2>遊び方</h2>
 <p>選択肢が出たら <b>5秒以内</b> に答えること。正解は原則1つだけ。常識・優しさ・正論が、彼女の地雷になることもある。</p>
@@ -115,8 +120,8 @@ function achievements(){
  <h2 style="margin-top:22px">🎁 ご褒美イラスト</h2>
  <div style="display:flex;gap:10px;justify-content:center">
  ${rewards.map(r=>save.clears[r[0]]
-   ?`<figure style="margin:0;text-align:center"><img src="reward-${r[1]}.jpg" alt="${r[2]}" style="height:min(38dvh,380px);width:auto;border-radius:14px;border:3px solid #2b1230"><figcaption><b>${r[2]}</b></figcaption></figure>`
-   :`<figure style="margin:0;text-align:center"><div style="height:min(38dvh,380px);aspect-ratio:426/1898;max-width:26vw;background:#2b1230;color:#fff;border-radius:14px;border:3px solid #2b1230;display:grid;place-items:center;font-size:34px">🔒</div><figcaption><b>？？？</b></figcaption></figure>`).join("")}
+   ?`<figure style="margin:0;text-align:center"><img src="reward-${r[1]}.jpg" alt="${r[2]}" style="height:min(34dvh,340px);width:min(200px,26vw);object-fit:cover;object-position:center 22%;border-radius:14px;border:3px solid #2b1230"><figcaption><b>${r[2]}</b></figcaption></figure>`
+   :`<figure style="margin:0;text-align:center"><div style="height:min(38dvh,380px);width:min(200px,26vw);background:#2b1230;color:#fff;border-radius:14px;border:3px solid #2b1230;display:grid;place-items:center;font-size:34px">🔒</div><figcaption><b>？？？</b></figcaption></figure>`).join("")}
  </div>
  <div class="menu"><button class="big primary" onclick="title()">タイトルへ</button></div></div></section>`;
 }
@@ -134,7 +139,10 @@ function showPrologue(){
  showQuestion(q,null,"共通プロローグ");
 }
 function startRoute(route){run.route=route;run.index=0;showCurrent()}
-function showCurrent(){showQuestion(DATA.routes[run.route][run.index],run.route,`第${run.index+1}問／10`)}
+function showCurrent(){
+ while(run.index<10&&save.skipKnown&&save.totalDeaths>=10&&save.knownCorrect.includes(DATA.routes[run.route][run.index].id))run.index++;
+ if(run.index>=10){ending();return}
+ showQuestion(DATA.routes[run.route][run.index],run.route,`第${run.index+1}問／10`)}
 function showQuestion(q,route,label){
  stopTimer();
  const choices=(route&&run.retry)?shuffle(q.choices):q.choices;
@@ -144,6 +152,7 @@ function showQuestion(q,route,label){
  <div class="sceneLabel">${esc(q.scene||"")}</div>
  ${route?`<div class="char">${charSVG(route,"normal")}</div>`:`<div class="center" style="padding-top:90px"><div style="font-size:90px">🌙</div></div>`}
  <div class="panel"><span class="name">${hero?hero.name:"主人公"}</span>
+ ${route?`<div class="sceneText">${esc(INNER[route][run.index]||"")}　<span style="color:#ff2e7e">${"💗".repeat(run.index+1)}</span></div>`:""}
  ${(q.pre||[]).map((t,i)=>i<q.pre.length-1?`<div class="sceneText">${esc(t)}</div>`:`<div class="dialogue">${esc(t)}</div>`).join("")}
  <div class="choices">${choices.map((c,i)=>`<button class="choice" data-i="${i}"><span class="key">${i+1}</span>${esc(c.text)}</button>`).join("")}</div>
  </div></section>`;
@@ -166,13 +175,13 @@ function answer(choice){
  if(!run.current||run.current.locked)return;lock();
  const {q,route}=run.current;
  if(!route){beep(990,.12);reaction(null,"……運命が、動き出した。",()=>startRoute(choice.route));return}
- if(choice.correct){beep(1046,.12);setTimeout(()=>beep(1568,.16),110);reaction(route,q.correctReaction,nextQuestion)}
+ if(choice.correct){if(!save.knownCorrect.includes(q.id)){save.knownCorrect.push(q.id);persist()}beep(1046,.12);setTimeout(()=>beep(1568,.16),110);reaction(route,q.correctReaction,nextQuestion)}
  else gameOver(route,choice);
 }
 function timeout(){
  if(!run.current||run.current.locked)return;lock();
  const {q,route}=run.current;
- if(route&&q.timeoutCorrect){beep(1046,.12);reaction(route,q.correctReaction,nextQuestion)}
+ if(route&&q.timeoutCorrect){if(!save.knownCorrect.includes(q.id)){save.knownCorrect.push(q.id);persist()}beep(1046,.12);reaction(route,q.correctReaction,nextQuestion)}
  else gameOver(route,{id:"TIMEOUT",name:"優柔不断な男は嫌い",reaction:route?`「優柔不断な男は嫌い！」`:"謎の女性の声「優柔不断な男は嫌い！」"});
 }
 function reaction(route,text,next){
@@ -182,7 +191,7 @@ function reaction(route,text,next){
  <div class="panel"><span class="name">${hero?hero.name:"？？？"}</span><div class="dialogue">${esc(text)}</div>
  <div class="choices"><button class="choice" id="nextBtn">▶ 次へ（Enter）</button></div></div></section>`;
  bindMute();let done=false;const go=()=>{if(!done){done=true;next()}};
- $("#nextBtn").onclick=go;setTimeout(go,2600);run.nextAction=go;
+ $("#nextBtn").onclick=go;setTimeout(go,3400);run.nextAction=go;
 }
 function nextQuestion(){run.retry=false;run.index++;if(run.index>=10)ending();else showCurrent()}
 function gameOver(route,death){
