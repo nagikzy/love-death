@@ -6,7 +6,11 @@
 button{font:inherit;cursor:pointer} #app{max-width:1100px;margin:0 auto;padding:14px}
 .stage{position:relative;overflow:hidden;border-radius:24px;height:min(94dvh,820px);display:flex;flex-direction:column;box-shadow:0 20px 60px #0009;background:linear-gradient(160deg,#ffd6e8,#a8d8ff 55%,#fff3b0);color:#2b1230}
 .stage.danger{animation:flash .28s infinite alternate}@keyframes flash{from{box-shadow:inset 0 0 0 0 #f004}to{box-shadow:inset 0 0 90px 30px #f006}}
-.bg{position:absolute;inset:0;opacity:.9}.bg:before,.bg:after{content:"";position:absolute;border-radius:50%;background:#ffffff55}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.bg.sunset{filter:sepia(.45) saturate(1.5) hue-rotate(-18deg) brightness(.92)}
+.bg.night{filter:brightness(.5) saturate(.8) hue-rotate(18deg)}
+.bg.rain{filter:saturate(.55) brightness(.82)}
+.rewardImg{height:min(54dvh,600px);width:auto;max-width:92vw;border-radius:20px;border:3px solid #2b1230;box-shadow:0 14px 34px #0006}.bg:before,.bg:after{content:"";position:absolute;border-radius:50%;background:#ffffff55}
 .bg:before{width:420px;height:420px;right:-100px;top:-150px}.bg:after{width:280px;height:280px;left:-80px;bottom:90px}
 .sceneLabel{position:absolute;top:72px;left:18px;background:#0007;color:#fff;padding:6px 12px;border-radius:999px;font-size:13px;z-index:3}
 .top{position:relative;z-index:5;display:flex;gap:10px;align-items:center;padding:14px 16px;background:#ffffffcc;backdrop-filter:blur(8px)}
@@ -21,12 +25,12 @@ button{font:inherit;cursor:pointer} #app{max-width:1100px;margin:0 auto;padding:
 .choices{display:grid;gap:10px;margin-top:14px}.choice{border:3px solid #2b1230;background:#fff;border-radius:16px;padding:13px 16px;text-align:left;font-size:clamp(16px,2.2vw,20px);font-weight:800;box-shadow:0 4px 0 #2b1230}
 .choice:hover{background:#fff0f6;transform:translateY(-1px)}.choice:disabled{opacity:.55;cursor:default}
 .key{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2b1230;color:#fff;margin-right:10px;font-size:14px}
-.center{position:relative;z-index:4;text-align:center;padding:28px 20px 24px;overflow-y:auto;flex:1 1 auto;min-height:0}
+.center{position:relative;z-index:4;text-align:center;padding:18px 20px 20px;overflow-y:auto;flex:1 1 auto;min-height:0}
 .logo{font-size:clamp(48px,min(11vw,13dvh),112px);line-height:.95;font-weight:1000;letter-spacing:.02em;color:#ff2e7e;-webkit-text-stroke:3px #2b1230;text-shadow:6px 6px 0 #fff,11px 11px 0 #2b1230}
 .sub{font-size:clamp(18px,3vw,28px);font-weight:900;margin:18px 0}.catch{background:#2b1230;color:#fff;display:inline-block;padding:9px 16px;border-radius:999px;font-weight:800}
-.menu{display:grid;gap:12px;max-width:430px;margin:28px auto}.big{border:3px solid #2b1230;border-radius:18px;padding:16px;background:#fff;font-size:20px;font-weight:900;box-shadow:0 6px 0 #2b1230}
+.menu{display:grid;gap:10px;max-width:430px;margin:18px auto}.big{border:3px solid #2b1230;border-radius:18px;padding:13px;background:#fff;font-size:20px;font-weight:900;box-shadow:0 6px 0 #2b1230}
 .big.primary{background:#ff2e7e;color:#fff}.big.tip{background:#ffd93d}
-.heroines{display:flex;justify-content:center;gap:8px;margin-top:8px}.heroines img{height:min(30dvh,280px);width:auto;max-width:29vw;aspect-ratio:3/4;object-fit:cover;object-position:top center;border-radius:18px;border:3px solid #2b1230}
+.heroines{display:flex;justify-content:center;gap:8px;margin-top:8px}.heroines img{width:min(190px,29vw,17dvh);height:auto;aspect-ratio:3/4;object-fit:cover;object-position:top center;border-radius:18px;border:3px solid #2b1230}
 .card{position:relative;z-index:4;margin:22px auto;overflow-y:auto;min-height:0;width:calc(100% - 32px);max-width:880px;background:#fffffff5;border:3px solid #2b1230;border-radius:22px;padding:22px;color:#2b1230;box-shadow:0 8px 0 #2b1230}
 .card h2{margin-top:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .item{background:#fff0f6;border-radius:14px;padding:12px}.locked{opacity:.55;background:#eee}
@@ -57,10 +61,27 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 function shareX(text){const u="https://x.com/intent/post?text="+encodeURIComponent(text)+(SITE_URL?"&url="+encodeURIComponent(SITE_URL):"");window.open(u,"_blank","noopener")}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function beep(f=880,d=.09,type="sine",g=.12){if(muted)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),v=audioCtx.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,audioCtx.currentTime);v.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(v).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
-function charSVG(id,expr="normal"){
+function charSVG(id,expr="normal",cutout=true){
  const files={H:"hinata",S:"shiori",R:"reika"};
  if(!files[id])return "";
- return `<img src="${files[id]}-${expr}.jpg" alt="${HEROINES[id].name}" style="width:100%;height:100%;object-fit:cover;object-position:top center;border-radius:20px;border:3px solid #2b1230;display:block">`;
+ if(cutout)return `<img src="${files[id]}-${expr}.webp" alt="${HEROINES[id].name}" style="width:100%;height:100%;object-fit:contain;object-position:bottom center;display:block;filter:drop-shadow(0 10px 14px #0005)">`;
+ return `<img src="${files[id]}-${expr}.jpg" alt="${HEROINES[id].name}">`;
+}
+function sceneBg(scene){
+ const t=scene||"";
+ let img="bg-classroom.jpg",cls="";
+ if(/部屋|登校前/.test(t))img="bg-room.jpg";
+ else if(/朝食/.test(t))img="bg-kitchen.jpg";
+ else if(/通学路|曲がり角|帰り道|雨宿り|雨上がり/.test(t))img="bg-street.jpg";
+ else if(/校門/.test(t))img="bg-gate.jpg";
+ else if(/屋上/.test(t))img="bg-rooftop.jpg";
+ else if(/生徒会室/.test(t))img="bg-council.jpg";
+ else if(/自動販売機|廊下/.test(t))img="bg-corridor.jpg";
+ else if(/校舎/.test(t))img="bg-gate.jpg";
+ if(/夕|放課後/.test(t))cls="sunset";
+ if(/夜/.test(t))cls="night";
+ if(/雨の|雨宿り/.test(t))cls="rain";
+ return `<div class="bg ${cls}" style="background-image:url(${img})"></div>`;
 }
 function topBar(label){return `<div class="top"><span class="pill">${esc(label)}</span><span class="pill">💀 死亡 ${run?run.deaths:0}回</span><div class="timerWrap"><div class="timerBar" id="timerBar"></div></div><span class="pill" id="timerText">5.00秒</span><button class="iconBtn" id="muteBtn">${muted?"🔇":"🔊"}</button></div>`}
 function bindMute(){const b=$("#muteBtn");if(b)b.onclick=()=>{muted=!muted;b.textContent=muted?"🔇":"🔊"}}
@@ -71,7 +92,7 @@ function title(){
  <div class="catch">間違えたら即死亡。理不尽超速恋愛シミュレーション</div>
  <div class="logo">ラブデス</div><div class="sub">ー彼女が彼女になるまでー</div>
  <div>彼女が爆発するまで、あと <b>5秒</b>……。</div>
- <div class="heroines">${charSVG("H","smile")}${charSVG("S","blush")}${charSVG("R","normal")}</div>
+ <div class="heroines">${charSVG("H","smile",false)}${charSVG("S","blush",false)}${charSVG("R","normal",false)}</div>
  <div class="menu"><button class="big primary" id="start">▶ ゲーム開始</button>
  <button class="big" id="catalog">💀 死亡理由図鑑（${save.discovered.length}／64）</button>
  <button class="big" id="achieve">🏆 実績</button><button class="big" id="howto">？ 遊び方</button></div>
@@ -112,7 +133,7 @@ function showQuestion(q,route,label){
  const choices=(route&&run.retry)?shuffle(q.choices):q.choices;
  run.current={q,route,choices,locked:false,started:performance.now(),beep2:false,beep1:false};
  const hero=route?HEROINES[route]:null;
- app.innerHTML=`<section class="stage" id="stage"><div class="bg"></div>${topBar(label)}
+ run.lastScene=q.scene;app.innerHTML=`<section class="stage" id="stage">${sceneBg(q.scene)}${topBar(label)}
  <div class="sceneLabel">${esc(q.scene||"")}</div>
  ${route?`<div class="char">${charSVG(route,"normal")}</div>`:`<div class="center" style="padding-top:90px"><div style="font-size:90px">🌙</div></div>`}
  <div class="panel"><span class="name">${hero?hero.name:"主人公"}</span>
@@ -149,7 +170,7 @@ function timeout(){
 }
 function reaction(route,text,next){
  const hero=route?HEROINES[route]:null;
- app.innerHTML=`<section class="stage"><div class="bg"></div>${topBar("生存！")}
+ app.innerHTML=`<section class="stage">${sceneBg(run.lastScene)}${topBar("生存！")}
  ${route?`<div class="char">${charSVG(route,"blush")}</div>`:""}
  <div class="panel"><span class="name">${hero?hero.name:"？？？"}</span><div class="dialogue">${esc(text)}</div>
  <div class="choices"><button class="choice" id="nextBtn">▶ 次へ（Enter）</button></div></div></section>`;
@@ -164,7 +185,7 @@ function gameOver(route,death){
  if(isNew)save.discovered.push(death.id);persist();
  app.innerHTML=`<section class="stage shake"><div class="bg"></div><div class="center">
  <div style="font-size:64px">💥 ⭐ 💔 ⭐ 💥</div><div class="boom">GAME OVER</div>
- ${route?`<div class="heroines">${charSVG(route,"angry")}</div>`:""}
+ ${route?`<div class="heroines">${charSVG(route,"angry",false)}</div>`:""}
  <div class="card" style="margin-top:6px"><div class="small">死亡理由 ${isNew?"／ ✨図鑑に新規登録！":""}</div>
  <h2>「${esc(death.name)}」</h2><p style="font-size:20px;font-weight:700">${esc(death.reaction)}</p>
  <p>今回の死亡：<b>${run.deaths}回</b>　図鑑：${save.discovered.length}／64</p>
@@ -179,13 +200,15 @@ function ending(){
  beep(784,.15);setTimeout(()=>beep(988,.15),150);setTimeout(()=>beep(1319,.3),300);
  app.innerHTML=`<section class="stage"><div class="bg"></div><div class="center">
  <div class="hearts">💗 💗 💗</div><div class="boom" style="color:#ff2e7e">HAPPY END</div>
- <div class="sub">「${h.end}」</div><div class="heroines">${charSVG(route,"smile")}</div>
+ <div class="sub">「${h.end}」</div>
+ <div class="small" style="font-weight:900">🎁 クリアご褒美イラスト</div>
+ <img class="rewardImg" src="reward-${{H:"hinata",S:"shiori",R:"reika"}[route]}.jpg" alt="${h.name}との一コマ">
  <div class="card" style="text-align:left;margin-top:4px">
  ${h.endLines.map(t=>`<p style="font-size:19px;font-weight:700">${esc(t)}</p>`).join("")}
  <p>クリアルート：<b>${h.name}</b>　死亡：<b>${run.deaths}回</b>　選択時間合計：<b>${run.answerTime.toFixed(2)}秒</b></p>
  ${run.deaths===0?'<p style="font-size:20px">🏆 称号獲得「恋愛の達人（なぜか生存）」</p>':""}
  <div class="tipBox"><b>生き延びてくれてありがとう！</b><br>
- <span class="small">楽しめたら、作者への投げ銭で次の爆発（新作）を応援できます。金額はリンク先で選べます。</span>
+ <span class="small">彼女になった${h.short}との一コマ、気に入ったら作者への投げ銭で次の爆発（新作）を応援できます。金額はリンク先で選べます。</span>
  <div class="menu" style="margin:14px auto 4px">
  ${TIP_OFUSE_URL?'<button class="big tip" id="tipOfuse">💛 OFUSEで応援する</button>':""}
  ${TIP_KOFI_URL?'<button class="big tip" id="tipKofi">☕ Ko-fiで応援する</button>':""}
