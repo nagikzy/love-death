@@ -70,7 +70,7 @@ function charSVG(id,expr="normal",cutout=true){
 function sceneBg(scene){
  const t=scene||"";
  let img="bg-classroom.jpg",cls="";
- if(/部屋|登校前/.test(t))img="bg-room.jpg";
+ if(/部屋|自室|登校前/.test(t))img="bg-room.jpg";
  else if(/朝食/.test(t))img="bg-kitchen.jpg";
  else if(/通学路|曲がり角|帰り道|雨宿り|雨上がり/.test(t))img="bg-street.jpg";
  else if(/校門/.test(t))img="bg-gate.jpg";
@@ -109,8 +109,15 @@ function achievements(){
  const rows=[["ひなた クリア",!!save.clears.H],["しおり クリア",!!save.clears.S],["麗華 クリア",!!save.clears.R],
  ["恋愛の達人（なぜか生存）― 死亡0回クリア",save.noDeath],["死亡理由図鑑コンプリート",save.discovered.length>=64],
  ["累計10回死亡",save.totalDeaths>=10],["累計50回死亡",save.totalDeaths>=50]];
+ const rewards=[["H","hinata","ひなた"],["S","shiori","しおり"],["R","reika","麗華"]];
  app.innerHTML=`<section class="stage"><div class="bg"></div><div class="card"><h2>🏆 実績</h2><div class="grid">
  ${rows.map(r=>`<div class="item ${r[1]?"":"locked"}">${r[1]?"🏆":"🔒"} <b>${r[0]}</b></div>`).join("")}</div>
+ <h2 style="margin-top:22px">🎁 ご褒美イラスト</h2>
+ <div style="display:flex;gap:10px;justify-content:center">
+ ${rewards.map(r=>save.clears[r[0]]
+   ?`<figure style="margin:0;text-align:center"><img src="reward-${r[1]}.jpg" alt="${r[2]}" style="height:min(38dvh,380px);width:auto;border-radius:14px;border:3px solid #2b1230"><figcaption><b>${r[2]}</b></figcaption></figure>`
+   :`<figure style="margin:0;text-align:center"><div style="height:min(38dvh,380px);aspect-ratio:426/1898;max-width:26vw;background:#2b1230;color:#fff;border-radius:14px;border:3px solid #2b1230;display:grid;place-items:center;font-size:34px">🔒</div><figcaption><b>？？？</b></figcaption></figure>`).join("")}
+ </div>
  <div class="menu"><button class="big primary" onclick="title()">タイトルへ</button></div></div></section>`;
 }
 function catalog(){
