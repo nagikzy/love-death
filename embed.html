@@ -10,7 +10,7 @@ button{font:inherit;cursor:pointer} #app{max-width:1100px;margin:0 auto;padding:
 .bg.sunset{filter:sepia(.45) saturate(1.5) hue-rotate(-18deg) brightness(.92)}
 .bg.night{filter:brightness(.5) saturate(.8) hue-rotate(18deg)}
 .bg.rain{filter:saturate(.55) brightness(.82)}
-.rewardImg{height:min(46dvh,520px);width:min(430px,92vw);object-fit:cover;object-position:center 22%;border-radius:20px;border:3px solid #2b1230;box-shadow:0 14px 34px #0006}.bg:before,.bg:after{content:"";position:absolute;border-radius:50%;background:#ffffff55}
+.rewardImg{height:auto;width:min(560px,92vw);aspect-ratio:4/3;object-fit:cover;object-position:center;border-radius:20px;border:3px solid #2b1230;box-shadow:0 14px 34px #0006}.bg:before,.bg:after{content:"";position:absolute;border-radius:50%;background:#ffffff55}
 .bg:before{width:420px;height:420px;right:-100px;top:-150px}.bg:after{width:280px;height:280px;left:-80px;bottom:90px}
 .sceneLabel{position:absolute;top:72px;left:18px;background:#0007;color:#fff;padding:6px 12px;border-radius:999px;font-size:13px;z-index:3}
 .top{position:relative;z-index:5;display:flex;gap:10px;align-items:center;padding:14px 16px;background:#ffffffcc;backdrop-filter:blur(8px)}
@@ -34,7 +34,7 @@ button{font:inherit;cursor:pointer} #app{max-width:1100px;margin:0 auto;padding:
 .card{position:relative;z-index:4;margin:22px auto;overflow-y:auto;min-height:0;width:calc(100% - 32px);max-width:880px;background:#fffffff5;border:3px solid #2b1230;border-radius:22px;padding:22px;color:#2b1230;box-shadow:0 8px 0 #2b1230}
 .card h2{margin-top:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .item{background:#fff0f6;border-radius:14px;padding:12px}.locked{opacity:.55;background:#eee}
-.boom{font-size:clamp(48px,10vw,96px);font-weight:1000;color:#ff2e7e;-webkit-text-stroke:2px #2b1230;text-shadow:5px 5px 0 #ffd93d}
+.boom{font-size:clamp(40px,min(10vw,9dvh),84px);font-weight:1000;color:#ff2e7e;-webkit-text-stroke:2px #2b1230;text-shadow:5px 5px 0 #ffd93d}
 .shake{animation:shake .45s}@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px) rotate(-1deg)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
 .hearts{font-size:34px;letter-spacing:8px}.small{font-size:14px;color:#6b5570}.tipBox{background:#fff8d6;border:3px dashed #e0a800;border-radius:18px;padding:16px;margin:16px 0}
 @media(max-height:620px){#app{padding:0}.stage{border-radius:0;height:100dvh}.center{padding:16px 12px}.logo{font-size:56px}.heroines img{height:118px}.menu{gap:8px;margin:14px auto}.big{padding:11px;font-size:17px}.panel{padding:10px 12px}.dialogue{font-size:18px}.choice{padding:9px 12px;font-size:16px}.choices{gap:7px;margin-top:9px}.boom{font-size:44px}.card{padding:14px;margin:12px auto}}
@@ -87,8 +87,8 @@ function sceneBg(scene){
  if(/雨の|雨宿り/.test(t))cls="rain";
  return `<div class="bg ${cls}" style="background-image:url(${img})"></div>`;
 }
-function topBar(label){return `<div class="top"><span class="pill">${esc(label)}</span><span class="pill">💀 死亡 ${run?run.deaths:0}回</span><div class="timerWrap"><div class="timerBar" id="timerBar"></div></div><span class="pill" id="timerText">5.00秒</span><button class="iconBtn" id="muteBtn">${muted?"🔇":"🔊"}</button></div>`}
-function bindMute(){const b=$("#muteBtn");if(b)b.onclick=()=>{muted=!muted;b.textContent=muted?"🔇":"🔊"}}
+function topBar(label){return `<div class="top"><span class="pill">${esc(label)}</span><span class="pill">死亡 ${run?run.deaths:0}回</span><div class="timerWrap"><div class="timerBar" id="timerBar"></div></div><span class="pill" id="timerText">5.00秒</span><button class="iconBtn" id="muteBtn">${muted?"音OFF":"音ON"}</button></div>`}
+function bindMute(){const b=$("#muteBtn");if(b)b.onclick=()=>{muted=!muted;b.textContent=muted?"音OFF":"音ON"}}
 function stopTimer(){if(timerId)clearInterval(timerId);timerId=null}
 function showTitle(){
  stopTimer();run=null;
@@ -97,9 +97,9 @@ function showTitle(){
  <div class="logo">ラブデス</div><div class="sub">ー彼女が彼女になるまでー</div>
  <div>彼女が爆発するまで、あと <b>5秒</b>……。</div>
  <div class="heroines">${charSVG("H","smile",false)}${charSVG("S","blush",false)}${charSVG("R","normal",false)}</div>
- <div class="menu"><button class="big primary" id="start">▶ ゲーム開始</button>
- <button class="big" id="catalog">💀 死亡理由図鑑（${save.discovered.length}／64）</button>
- <button class="big" id="achieve">🏆 実績</button><button class="big" id="howto">？ 遊び方</button></div>
+ <div class="menu"><button class="big primary" id="start">ゲーム開始</button>
+ <button class="big" id="catalog">死亡理由図鑑（${save.discovered.length}／64）</button>
+ <button class="big" id="achieve">実績</button><button class="big" id="howto">遊び方</button></div>
  ${save.totalDeaths>=10?`<label class="small" style="display:block;margin:6px 0;font-weight:800;color:#2b1230"><input type="checkbox" id="skipKnown" ${save.skipKnown?"checked":""}> 正解済みの選択肢を飛ばす（累計10回死亡で解放）</label>`:""}
  <div class="small">累計死亡 ${save.totalDeaths}回 ／ クリア ${Object.keys(save.clears).length}／3人 ${save.noDeath?"／ 称号「恋愛の達人（なぜか生存）」":""}</div>
  </div></section>`;
@@ -115,20 +115,20 @@ function achievements(){
  ["恋愛の達人（なぜか生存）― 死亡0回クリア",save.noDeath],["死亡理由図鑑コンプリート",save.discovered.length>=64],
  ["累計10回死亡",save.totalDeaths>=10],["累計50回死亡",save.totalDeaths>=50]];
  const rewards=[["H","hinata","ひなた"],["S","shiori","しおり"],["R","reika","麗華"]];
- app.innerHTML=`<section class="stage"><div class="bg"></div><div class="card"><h2>🏆 実績</h2><div class="grid">
- ${rows.map(r=>`<div class="item ${r[1]?"":"locked"}">${r[1]?"🏆":"🔒"} <b>${r[0]}</b></div>`).join("")}</div>
- <h2 style="margin-top:22px">🎁 ご褒美イラスト</h2>
+ app.innerHTML=`<section class="stage"><div class="bg"></div><div class="card"><h2>実績</h2><div class="grid">
+ ${rows.map(r=>`<div class="item ${r[1]?"":"locked"}">${r[1]?"":""} <b>${r[0]}</b></div>`).join("")}</div>
+ <h2 style="margin-top:22px">ご褒美イラスト</h2>
  <div style="display:flex;gap:10px;justify-content:center">
  ${rewards.map(r=>save.clears[r[0]]
-   ?`<figure style="margin:0;text-align:center"><img src="reward-${r[1]}.jpg" alt="${r[2]}" style="height:min(34dvh,340px);width:min(200px,26vw);object-fit:cover;object-position:center 22%;border-radius:14px;border:3px solid #2b1230"><figcaption><b>${r[2]}</b></figcaption></figure>`
-   :`<figure style="margin:0;text-align:center"><div style="height:min(38dvh,380px);width:min(200px,26vw);background:#2b1230;color:#fff;border-radius:14px;border:3px solid #2b1230;display:grid;place-items:center;font-size:34px">🔒</div><figcaption><b>？？？</b></figcaption></figure>`).join("")}
+   ?`<figure style="margin:0;text-align:center"><img src="reward-${r[1]}.jpg" alt="${r[2]}" style="height:auto;width:min(260px,28vw);aspect-ratio:4/3;object-fit:cover;object-position:center;border-radius:14px;border:3px solid #2b1230"><figcaption><b>${r[2]}</b></figcaption></figure>`
+   :`<figure style="margin:0;text-align:center"><div style="height:min(38dvh,380px);width:min(260px,28vw);aspect-ratio:4/3;background:#2b1230;color:#fff;border-radius:14px;border:3px solid #2b1230;display:grid;place-items:center;font-size:34px"></div><figcaption><b>？？？</b></figcaption></figure>`).join("")}
  </div>
  <div class="menu"><button class="big primary" onclick="showTitle()">タイトルへ</button></div></div></section>`;
 }
 function catalog(){
  const all=[{id:"TIMEOUT",name:"優柔不断な男は嫌い",reaction:"「優柔不断な男は嫌い！」",route:"共通"}];
  for(const r of["H","S","R"])for(const q of DATA.routes[r])for(const c of q.choices)if(!c.correct)all.push({...c,route:HEROINES[r].short});
- app.innerHTML=`<section class="stage"><div class="bg"></div><div class="card"><h2>💀 死亡理由図鑑　発見 ${save.discovered.length}／64</h2>
+ app.innerHTML=`<section class="stage"><div class="bg"></div><div class="card"><h2>死亡理由図鑑　発見 ${save.discovered.length}／64</h2>
  <div class="grid">${all.map(d=>{const found=save.discovered.includes(d.id);return `<div class="item ${found?"":"locked"}"><div class="small">${d.route} ／ ${d.id}</div><b>${found?esc(d.name):"？？？"}</b>${found?`<div>${esc(d.reaction)}</div>`:""}</div>`}).join("")}</div>
  <div class="menu"><button class="big primary" onclick="showTitle()">タイトルへ</button></div></div></section>`;
 }
@@ -150,9 +150,9 @@ function showQuestion(q,route,label){
  const hero=route?HEROINES[route]:null;
  run.lastScene=q.scene;app.innerHTML=`<section class="stage" id="stage">${sceneBg(q.scene)}${topBar(label)}
  <div class="sceneLabel">${esc(q.scene||"")}</div>
- ${route?`<div class="char">${charSVG(route,"normal")}</div>`:`<div class="center" style="padding-top:90px"><div style="font-size:90px">🌙</div></div>`}
+ ${route?`<div class="char">${charSVG(route,"normal")}</div>`:`<div class="center" style="padding-top:90px"><div style="font-size:90px;color:#2b1230">…</div></div>`}
  <div class="panel"><span class="name">${hero?hero.name:"主人公"}</span>
- ${route?`<div class="sceneText">${esc(INNER[route][run.index]||"")}　<span style="color:#ff2e7e">${"💗".repeat(run.index+1)}</span></div>`:""}
+ ${route?`<div class="sceneText">${esc(INNER[route][run.index]||"")}　<span style="color:#ff2e7e">${"♥".repeat(run.index+1)}</span></div>`:""}
  ${(q.pre||[]).map((t,i)=>i<q.pre.length-1?`<div class="sceneText">${esc(t)}</div>`:`<div class="dialogue">${esc(t)}</div>`).join("")}
  <div class="choices">${choices.map((c,i)=>`<button class="choice" data-i="${i}"><span class="key">${i+1}</span>${esc(c.text)}</button>`).join("")}</div>
  </div></section>`;
@@ -189,7 +189,7 @@ function reaction(route,text,next){
  app.innerHTML=`<section class="stage">${sceneBg(run.lastScene)}${topBar("生存！")}
  ${route?`<div class="char">${charSVG(route,"blush")}</div>`:""}
  <div class="panel"><span class="name">${hero?hero.name:"？？？"}</span><div class="dialogue">${esc(text)}</div>
- <div class="choices"><button class="choice" id="nextBtn">▶ 次へ（Enter）</button></div></div></section>`;
+ <div class="choices"><button class="choice" id="nextBtn">次へ（Enter）</button></div></div></section>`;
  bindMute();let done=false;const go=()=>{if(!done){done=true;next()}};
  $("#nextBtn").onclick=go;setTimeout(go,3400);run.nextAction=go;
 }
@@ -200,14 +200,14 @@ function gameOver(route,death){
  const isNew=!save.discovered.includes(death.id);
  if(isNew)save.discovered.push(death.id);persist();
  app.innerHTML=`<section class="stage shake"><div class="bg"></div><div class="center">
- <div style="font-size:64px">💥 ⭐ 💔 ⭐ 💥</div><div class="boom">GAME OVER</div>
- ${route?`<div class="heroines">${charSVG(route,"angry",false)}</div>`:""}
- <div class="card" style="margin-top:6px"><div class="small">死亡理由 ${isNew?"／ ✨図鑑に新規登録！":""}</div>
+ <div style="font-size:64px"></div><div class="boom">GAME OVER</div>
+ ${route?`<div class="heroines"><img src="${{H:"hinata",S:"shiori",R:"reika"}[route]}-angry.jpg" alt="" style="width:min(150px,34vw,15dvh)"></div>`:""}
+ <div class="card" style="margin-top:6px;padding:14px 18px"><div class="small">死亡理由 ${isNew?"／ 図鑑に新規登録！":""}</div>
  <h2>「${esc(death.name)}」</h2><p style="font-size:20px;font-weight:700">${esc(death.reaction)}</p>
  <p>今回の死亡：<b>${run.deaths}回</b>　図鑑：${save.discovered.length}／64</p>
- <div class="menu"><button class="big" id="shareDeath">𝕏 死亡理由をシェア</button><button class="big primary" id="retry">↻ リトライ</button><button class="big" onclick="showTitle()">タイトルへ</button></div></div>
+ <div class="menu"><button class="big" id="shareDeath">𝕏 死亡理由をシェア</button><button class="big primary" id="retry">リトライ</button><button class="big" onclick="showTitle()">タイトルへ</button></div></div>
  </div></section>`;
- $("#shareDeath").onclick=()=>shareX(`【ラブデス】死亡理由「${death.name}」で爆発した💥\n間違えたら即死亡。5秒で彼女の地雷を避けろ。\n#ラブデス`);
+ $("#shareDeath").onclick=()=>shareX(`【ラブデス】死亡理由「${death.name}」で爆発した\n間違えたら即死亡。5秒で彼女の地雷を避けろ。\n#ラブデス`);
  $("#retry").onclick=()=>{run.retry=true;if(route){run.index=0;showCurrent()}else showPrologue()};
 }
 function ending(){
@@ -215,26 +215,26 @@ function ending(){
  save.clears[route]=true;if(run.deaths===0)save.noDeath=true;persist();
  beep(784,.15);setTimeout(()=>beep(988,.15),150);setTimeout(()=>beep(1319,.3),300);
  app.innerHTML=`<section class="stage"><div class="bg"></div><div class="center">
- <div class="hearts">💗 💗 💗</div><div class="boom" style="color:#ff2e7e">HAPPY END</div>
+ <div class="hearts"></div><div class="boom" style="color:#ff2e7e">HAPPY END</div>
  <div class="sub">「${h.end}」</div>
- <div class="small" style="font-weight:900">🎁 クリアご褒美イラスト</div>
+ <div class="small" style="font-weight:900">クリアご褒美イラスト</div>
  <img class="rewardImg" src="reward-${{H:"hinata",S:"shiori",R:"reika"}[route]}.jpg" alt="${h.name}との一コマ">
  <div class="card" style="text-align:left;margin-top:4px">
  ${h.endLines.map(t=>`<p style="font-size:19px;font-weight:700">${esc(t)}</p>`).join("")}
  <p>クリアルート：<b>${h.name}</b>　死亡：<b>${run.deaths}回</b>　選択時間合計：<b>${run.answerTime.toFixed(2)}秒</b></p>
- ${run.deaths===0?'<p style="font-size:20px">🏆 称号獲得「恋愛の達人（なぜか生存）」</p>':""}
+ ${run.deaths===0?'<p style="font-size:20px">称号獲得「恋愛の達人（なぜか生存）」</p>':""}
  <div class="tipBox"><b>生き延びてくれてありがとう！</b><br>
  <span class="small">彼女になった${h.short}との一コマ、気に入ったら作者への投げ銭で次の爆発（新作）を応援できます。金額はリンク先で選べます。</span>
  <div class="menu" style="margin:14px auto 4px">
- ${TIP_OFUSE_URL?'<button class="big tip" id="tipOfuse">💛 OFUSEで応援する</button>':""}
- ${TIP_KOFI_URL?'<button class="big tip" id="tipKofi">☕ Ko-fiで応援する</button>':""}
+ ${TIP_OFUSE_URL?'<button class="big tip" id="tipOfuse">OFUSEで応援する</button>':""}
+ ${TIP_KOFI_URL?'<button class="big tip" id="tipKofi">Ko-fiで応援する</button>':""}
  ${!TIP_OFUSE_URL&&!TIP_KOFI_URL?'<button class="big tip" disabled>応援リンク準備中</button>':""}
  </div></div>
  <div class="menu"><button class="big" id="shareClear">𝕏 クリアをシェア</button><button class="big primary" id="again">もう一度遊ぶ</button>
- <button class="big" id="cat2">💀 死亡理由図鑑（${save.discovered.length}／64）</button>
+ <button class="big" id="cat2">死亡理由図鑑（${save.discovered.length}／64）</button>
  <button class="big" onclick="showTitle()">タイトルに戻る</button></div></div>
  </div></section>`;
- $("#shareClear").onclick=()=>shareX(`【ラブデス】${h.name}ルートを死亡${run.deaths}回でクリア💗\n間違えたら即死亡の理不尽恋愛シミュレーション\n#ラブデス`);
+ $("#shareClear").onclick=()=>shareX(`【ラブデス】${h.name}ルートを死亡${run.deaths}回でクリア\n間違えたら即死亡の理不尽恋愛シミュレーション\n#ラブデス`);
  $("#again").onclick=startRun;$("#cat2").onclick=catalog;
  if($("#tipOfuse"))$("#tipOfuse").onclick=()=>window.open(TIP_OFUSE_URL,"_blank","noopener");
  if($("#tipKofi"))$("#tipKofi").onclick=()=>window.open(TIP_KOFI_URL,"_blank","noopener");
