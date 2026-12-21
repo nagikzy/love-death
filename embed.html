@@ -236,20 +236,23 @@ function ending(){
  const route=run.route,h=HEROINES[route];
  save.clears[route]=true;if(run.deaths===0)save.noDeath=true;persist();
  beep(784,.15);setTimeout(()=>beep(988,.15),150);setTimeout(()=>beep(1319,.3),300);
- app.innerHTML=`<section class="titleStage"><div class="titleBg"></div>
- <div class="titleGirls"><img src="hinata-smile.webp" alt=""><img src="shiori-blush.webp" alt=""><img src="reika-normal.webp" alt=""></div>
- <div class="titleUI"><div class="titleCatch">間違えたら即死亡</div>
- <div class="titleLogo">ラブデス</div><div class="titleSub">彼女が彼女になるまで</div>
- <div class="titleEn">LOVE DEATH</div>
- <div style="margin-top:10px;font-weight:800;text-shadow:0 2px 10px #000">彼女が爆発するまで、あと5秒……。</div></div>
- <div class="titleMenu"><button class="primary" id="start">ゲーム開始</button>
- <button id="catalog">死亡理由図鑑　${save.discovered.length}／64</button>
- <button id="achieve">実績・ご褒美</button><button id="howto">遊び方</button>
- ${save.totalDeaths>=10?`<label><input type="checkbox" id="skipKnown" ${save.skipKnown?"checked":""}> 正解済みの選択肢を飛ばす</label>`:""}</div>
- <div class="titleStats">累計死亡 ${save.totalDeaths}回<br>クリア ${Object.keys(save.clears).length}／3人${save.noDeath?"<br>称号「恋愛の達人（なぜか生存）」":""}<br>© 2026 ラブデス制作委員会</div>
- </section>`;
- $("#shareClear").onclick=()=>shareX(`【ラブデス】${h.name}ルートを死亡${run.deaths}回でクリア\n間違えたら即死亡の理不尽恋愛シミュレーション\n#ラブデス`);
- $("#again").onclick=startRun;$("#cat2").onclick=catalog;
+ const file={H:"hinata",S:"shiori",R:"reika"}[route];
+ app.innerHTML=`<section class="stage"><div class="bg"></div><div class="center" style="padding:10px">
+ <div class="catch">HAPPY END</div>
+ <h2 style="margin:4px 0;font-size:clamp(24px,5vw,40px)">${esc(h.name)}と、彼女になった。</h2>
+ <img class="rewardImg" src="reward-${file}.jpg" alt="${esc(h.name)}とのご褒美イラスト" style="max-height:40dvh">
+ <p style="margin:8px 0;font-weight:800">死亡 ${run.deaths}回 ／ 回答時間 合計 ${run.answerTime.toFixed(1)}秒${run.deaths===0?" ／ 称号「恋愛の達人（なぜか生存）」":""}</p>
+ <div class="menu" style="margin-top:4px">
+ ${TIP_OFUSE_URL?`<button class="big primary" id="tipOfuse">OFUSEで応援する</button>`:""}
+ ${TIP_KOFI_URL?`<button class="big primary" id="tipKofi">Ko-fiで応援する</button>`:""}
+ <button class="big" id="shareClear">𝕏 クリアをシェア</button>
+ <button class="big" id="again">もう一度遊ぶ</button>
+ <button class="big" onclick="showTitle()">タイトルへ</button></div>
+ </div></section>`;
+ $("#shareClear").onclick=()=>shareX(`【ラブデス】${h.name}ルートを死亡${run.deaths}回でクリア
+間違えたら即死亡の理不尽恋愛シミュレーション
+#ラブデス`);
+ $("#again").onclick=startRun;
  if($("#tipOfuse"))$("#tipOfuse").onclick=()=>window.open(TIP_OFUSE_URL,"_blank","noopener");
  if($("#tipKofi"))$("#tipKofi").onclick=()=>window.open(TIP_KOFI_URL,"_blank","noopener");
 }
