@@ -240,9 +240,9 @@ function ending(){
  app.innerHTML=`<section class="stage"><div class="bg"></div><div class="center" style="padding:10px">
  <div class="catch">HAPPY END</div>
  <h2 style="margin:4px 0;font-size:clamp(24px,5vw,40px)">${esc(h.name)}と、彼女になった。</h2>
- <img class="rewardImg" src="reward-${file}.jpg" alt="${esc(h.name)}とのご褒美イラスト" style="max-height:40dvh">
+ <img class="rewardImg" src="reward-${file}.jpg" alt="${esc(h.name)}とのご褒美イラスト" style="max-height:32dvh;width:min(480px,92vw)">
  <p style="margin:8px 0;font-weight:800">死亡 ${run.deaths}回 ／ 回答時間 合計 ${run.answerTime.toFixed(1)}秒${run.deaths===0?" ／ 称号「恋愛の達人（なぜか生存）」":""}</p>
- <div class="menu" style="margin-top:4px">
+ <div class="menu" style="margin-top:4px;display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:560px;margin-left:auto;margin-right:auto">
  ${TIP_OFUSE_URL?`<button class="big primary" id="tipOfuse">OFUSEで応援する</button>`:""}
  ${TIP_KOFI_URL?`<button class="big primary" id="tipKofi">Ko-fiで応援する</button>`:""}
  <button class="big" id="shareClear">𝕏 クリアをシェア</button>
