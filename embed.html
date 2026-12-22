@@ -5,7 +5,8 @@
 *{box-sizing:border-box}body{margin:0;font-family:"Hiragino Maru Gothic ProN","Yu Gothic UI",system-ui,sans-serif;background:#1b0f22;color:#fff;min-height:100vh}
 button{font:inherit;cursor:pointer} #app{max-width:1100px;margin:0 auto;padding:14px}
 .stage{position:relative;overflow:hidden;border-radius:24px;height:min(94dvh,820px);display:flex;flex-direction:column;box-shadow:0 20px 60px #0009;background:linear-gradient(160deg,#ffd6e8,#a8d8ff 55%,#fff3b0);color:#2b1230}
-.stage.danger{animation:flash .28s infinite alternate}@keyframes flash{from{box-shadow:inset 0 0 0 0 #f004}to{box-shadow:inset 0 0 90px 30px #f006}}
+.stage.alert{animation:alertPulse .7s infinite alternate}@keyframes alertPulse{from{box-shadow:inset 0 0 60px 10px rgba(255,0,0,.25)}to{box-shadow:inset 0 0 140px 50px rgba(255,0,0,.55)}}
+.stage.danger{animation:flash .14s infinite alternate}@keyframes flash{from{box-shadow:inset 0 0 0 0 #f004}to{box-shadow:inset 0 0 90px 30px #f006}}
 .bg{position:absolute;inset:0;background-size:cover;background-position:center}
 .bg.sunset{filter:sepia(.45) saturate(1.5) hue-rotate(-18deg) brightness(.92)}
 .bg.night{filter:brightness(.5) saturate(.8) hue-rotate(18deg)}
@@ -111,7 +112,14 @@ function sceneBg(scene){
 }
 function topBar(label){return `<div class="top"><span class="pill">${esc(label)}</span><span class="pill">死亡 ${run?run.deaths:0}回</span><div class="timerWrap"><div class="timerBar" id="timerBar"></div></div><span class="pill" id="timerText">5.00秒</span><button class="iconBtn" id="muteBtn">${muted?"音OFF":"音ON"}</button></div>`}
 function bindMute(){const b=$("#muteBtn");if(b)b.onclick=()=>{muted=!muted;b.textContent=muted?"音OFF":"音ON"}}
-function stopTimer(){if(timerId)clearInterval(timerId);timerId=null}
+function stopTimer(){if(timerId)clearInterval(timerId);timerId=null;stopAlarm()}
+let alarmNodes=null;
+function startAlarm(){if(muted||alarmNodes)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ const o=audioCtx.createOscillator(),v=audioCtx.createGain(),lfo=audioCtx.createOscillator(),lg=audioCtx.createGain();
+ o.type="sine";o.frequency.value=850;lfo.type="sine";lfo.frequency.value=1.4;lg.gain.value=180;
+ lfo.connect(lg).connect(o.frequency);v.gain.value=.035;o.connect(v).connect(audioCtx.destination);
+ o.start();lfo.start();alarmNodes={o,v,lfo}}catch(e){}}
+function stopAlarm(){if(!alarmNodes)return;try{alarmNodes.v.gain.setTargetAtTime(0,audioCtx.currentTime,.03);const n=alarmNodes;setTimeout(()=>{n.o.stop();n.lfo.stop()},150)}catch(e){}alarmNodes=null}
 function showTitle(){
  stopTimer();run=null;
  app.innerHTML=`<section class="titleStage"><div class="titleBg"></div>
@@ -193,7 +201,7 @@ function showQuestion(q,route,label){
  bindMute();
  let li=0,skip=null,auto=null;
  const showChoices=()=>{run.nextAction=null;$("#panel").onclick=null;
-  $("#choices").style.display="";run.current.locked=false;run.current.started=performance.now();
+  $("#choices").style.display="";$("#stage").classList.add("alert");startAlarm();run.current.locked=false;run.current.started=performance.now();
   document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>answer(choices[+b.dataset.i]));
   timerId=setInterval(tick,20);tick()};
  const advance=()=>{clearTimeout(auto);li++;if(li>=lines.length)showChoices();else play()};
