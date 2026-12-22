@@ -74,7 +74,7 @@ const HEROINES = {
  S:{name:"白雪しおり",short:"しおり",color:"#4a7dff",hair:"#dfe7f5",hair2:"#aebfe0",style:"long",eye:"#2d5cff",uniform:"#6f8dff",accent:"#b9a7ff",end:"運命の曲がり角。",endLines:["しおり「やっぱり私たちは、運命の二人だったんですね」","主人公「今日は普通に待ち合わせだからな」"]},
  R:{name:"西園寺麗華",short:"麗華",color:"#8b3dff",hair:"#24152e",hair2:"#4a2b5c",style:"long",eye:"#5b21b6",uniform:"#7c3aed",accent:"#ffd93d",end:"お嬢様は素直になれない。",endLines:["麗華「恋人専用のお迎えですわ。早くお乗りなさい」","主人公「……今日は普通に乗せてくれるんだな」"]}
 };
-const HIDDEN_TITLES={H09B:["思い出の永久凍土","スノードームインラブ"],H10C:["人間目覚まし時計","ヒューマンアラーム"],H08B:["恋愛宅配便","ラブデリバリー"],S08C:["運命の会計士","デスティニーアカウンタント"],S09A:["ネタバレ魔王","スポイラーデーモンロード"],S10C:["永遠の次回予告","エターナルネクストエピソード"],R09A:["恋愛面接官","ラブインタビュアー"],R10B:["生徒会の恋人","スチューデントカウンシルラバー"],R08C:["恋愛相談窓口","ラブコンサルティングデスク"]};
+const HIDDEN_TITLES={H09B:["思い出の永久凍土","スノードームインラブ"],H10C:["人間目覚まし時計","サンライズコーリング"],H08B:["恋愛宅配便","ラブポストマン"],S08C:["運命の会計士","レッドストリングレジャー"],S09A:["ネタバレ魔王","ストーリーブレイカー"],S10C:["永遠の次回予告","エターナルトゥービーコンティニュード"],R09A:["恋愛面接官","ハートオーディション"],R10B:["生徒会の恋人","プリンセスナイト"],R08C:["恋愛相談窓口","ラブアドバイザリー"]};
 const $=s=>document.querySelector(s), app=$("#app");
 let save=loadSave(), run=null, timerId=null, audioCtx=null, muted=false;
 function loadSave(){try{return Object.assign({discovered:[],totalDeaths:0,clears:{},noDeath:false,knownCorrect:[],skipKnown:false,titles:[],streak:{id:null,n:0}},JSON.parse(localStorage.getItem("lovedeth_v1")||"{}"))}catch(e){return{discovered:[],totalDeaths:0,clears:{},noDeath:false,knownCorrect:[],skipKnown:false,titles:[],streak:{id:null,n:0}}}}
