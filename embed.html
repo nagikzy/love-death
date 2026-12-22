@@ -118,7 +118,7 @@ function showTitle(){
  <div class="titleGirls"><img src="hinata-smile.webp" alt=""><img src="shiori-blush.webp" alt=""><img src="reika-normal.webp" alt=""></div>
  <div class="titleUI"><img class="catchImg" src="txt-catch.webp" alt="間違えたら即死亡"><br>
  <img class="logoImg" src="logo.webp" alt="ラブデス"><br><img class="subImg" src="txt-sub.webp" alt="彼女が彼女になるまで">
- <div style="margin-top:10px;font-weight:800;text-shadow:0 2px 10px #000">彼女が爆発するまで、あと5秒……。</div></div>
+</div>
  <div class="titleMenu"><button class="primary" id="start"><img class="txtImg" src="txt-start.webp" alt="ゲーム開始"></button>
  <button id="catalog"><img class="txtImg" src="txt-catalog.webp" alt="死亡理由図鑑"></button>
  <button id="achieve"><img class="txtImg" src="txt-achieve.webp" alt="実績・ご褒美"></button><button id="howto"><img class="txtImg" src="txt-howto.webp" alt="遊び方"></button>
@@ -127,17 +127,17 @@ function showTitle(){
  </section>`;
  $("#start").onclick=startRun;if($("#skipKnown"))$("#skipKnown").onchange=e=>{save.skipKnown=e.target.checked;persist()};$("#catalog").onclick=catalog;$("#achieve").onclick=achievements;$("#howto").onclick=howto;
 }
-function howto(){app.innerHTML=`<section class="stage"><div class="bg"></div><div class="card"><h2>遊び方</h2>
+function howto(){app.innerHTML=`<section class="stage"><div class="bg"></div><div class="card"><h2><img class="txtImg" src="txt-howto.webp" alt="遊び方"></h2>
 <p>選択肢が出たら <b>5秒以内</b> に答えること。正解は原則1つだけ。常識・優しさ・正論が、彼女の地雷になることもある。</p>
 <p>ただし、どこかに <b>何も選ばず時間切れになることが正解</b> の問題が、各ルートに1問だけある。</p>
 <p>操作：クリック／タップ、またはキーボードの <b>1・2・3</b>。死亡理由は図鑑に登録される。全64種類。</p>
-<div class="menu"><button class="big primary" onclick="showTitle()">タイトルへ</button></div></div></section>`}
+<div class="menu"><button class="big primary" onclick="showTitle()"><img class="txtImg" src="txt-totitle.webp" alt="タイトルへ"></button></div></div></section>`}
 function achievements(){
  const rows=[["ひなた クリア",!!save.clears.H],["しおり クリア",!!save.clears.S],["麗華 クリア",!!save.clears.R],
  ["恋愛の達人（なぜか生存）― 死亡0回クリア",save.noDeath],["死亡理由図鑑コンプリート",save.discovered.length>=64],
  ["累計10回死亡",save.totalDeaths>=10],["累計50回死亡",save.totalDeaths>=50]];
  const rewards=[["H","hinata","ひなた"],["S","shiori","しおり"],["R","reika","麗華"]];
- app.innerHTML=`<section class="stage"><div class="bg"></div><div class="card"><h2>実績</h2><div class="grid">
+ app.innerHTML=`<section class="stage"><div class="bg"></div><div class="card"><h2><img class="txtImg" src="txt-achieve.webp" alt="実績・ご褒美"></h2><div class="grid">
  ${rows.map(r=>`<div class="item ${r[1]?"":"locked"}">${r[1]?"":""} <b>${r[0]}</b></div>`).join("")}</div>
  <h2 style="margin-top:22px">隠し称号（同じ死亡理由を連続3回）</h2><div class="grid">
  ${Object.entries(HIDDEN_TITLES).map(([id,t])=>{const got=save.titles&&save.titles.includes(id);return `<div class="item ${got?"":"locked"}"><b>${got?t[0]:"？？？"}</b>${got?`<div class="small">${t[1]}</div>`:""}</div>`}).join("")}</div>
@@ -147,14 +147,14 @@ function achievements(){
    ?`<figure style="margin:0;text-align:center"><img src="reward-${r[1]}.jpg" alt="${r[2]}" style="height:auto;width:min(260px,28vw);aspect-ratio:4/3;object-fit:cover;object-position:center;border-radius:14px;border:3px solid #2b1230"><figcaption><b>${r[2]}</b></figcaption></figure>`
    :`<figure style="margin:0;text-align:center"><div style="height:min(38dvh,380px);width:min(260px,28vw);aspect-ratio:4/3;background:#2b1230;color:#fff;border-radius:14px;border:3px solid #2b1230;display:grid;place-items:center;font-size:34px"></div><figcaption><b>？？？</b></figcaption></figure>`).join("")}
  </div>
- <div class="menu"><button class="big primary" onclick="showTitle()">タイトルへ</button></div></div></section>`;
+ <div class="menu"><button class="big primary" onclick="showTitle()"><img class="txtImg" src="txt-totitle.webp" alt="タイトルへ"></button></div></div></section>`;
 }
 function catalog(){
  const all=[{id:"TIMEOUT",name:"優柔不断な男は嫌い",reaction:"「優柔不断な男は嫌い！」",route:"共通"}];
  for(const r of["H","S","R"])for(const q of DATA.routes[r])for(const c of q.choices)if(!c.correct)all.push({...c,route:HEROINES[r].short});
- app.innerHTML=`<section class="stage"><div class="bg"></div><div class="card"><h2>死亡理由図鑑　発見 ${save.discovered.length}／64</h2>
+ app.innerHTML=`<section class="stage"><div class="bg"></div><div class="card"><h2><img class="txtImg" src="txt-catalog.webp" alt="死亡理由図鑑"> <span class="small">発見 ${save.discovered.length}／64</span></h2>
  <div class="grid">${all.map(d=>{const found=save.discovered.includes(d.id);return `<div class="item ${found?"":"locked"}"><div class="small">${d.route} ／ ${d.id}</div><b>${found?esc(d.name):"？？？"}</b>${found?`<div>${esc(d.reaction)}</div>`:""}</div>`}).join("")}</div>
- <div class="menu"><button class="big primary" onclick="showTitle()">タイトルへ</button></div></div></section>`;
+ <div class="menu"><button class="big primary" onclick="showTitle()"><img class="txtImg" src="txt-totitle.webp" alt="タイトルへ"></button></div></div></section>`;
 }
 function startRun(){run={deaths:0,route:null,index:-1,answerTime:0,retry:false};showPrologue()}
 function showPrologue(){
@@ -246,8 +246,16 @@ function gameOver(route,death){
  let newTitle=null;
  if(HIDDEN_TITLES[death.id]&&save.streak.n>=3&&!save.titles.includes(death.id)){save.titles.push(death.id);newTitle=HIDDEN_TITLES[death.id]}
  persist();
- app.innerHTML=`<section class="stage shake"><div class="bg"></div><div class="center">
- <div style="font-size:64px"></div><img class="boomImg" src="txt-gameover.webp" alt="GAME OVER">
+ app.innerHTML=newTitle?`<section class="stage"><div class="bg"></div><div class="center" style="padding:10px">
+ <div class="small" style="font-weight:900;letter-spacing:.3em">SPECIAL BAD END</div>
+ <img src="badend-${death.id}.jpg" alt="${newTitle[0]}" style="width:min(640px,94vw);max-height:46dvh;object-fit:cover;border-radius:16px;border:4px solid #2b1230;box-shadow:0 18px 40px rgba(0,0,0,.45)">
+ <h2 style="margin:8px 0 0;font-size:clamp(26px,6vw,44px)">「${newTitle[0]}」</h2>
+ <div style="font-weight:900;letter-spacing:.35em;color:#c9184a">${newTitle[1]}</div>
+ <p style="margin:6px 0;font-weight:700">死亡理由「${esc(death.name)}」を連続3回。隠し称号を獲得した。</p>
+ <div class="menu"><button class="big" id="shareDeath"><img class="txtImg" src="txt-sharedeath.webp" alt="死亡理由をシェア"></button><button class="big primary" id="retry"><img class="txtImg" src="txt-retry.webp" alt="リトライ"></button><button class="big" onclick="showTitle()"><img class="txtImg" src="txt-totitle.webp" alt="タイトルへ"></button></div>
+ </div></section>`
+ :`<section class="stage shake"><div class="bg"></div><div class="center">
+ <img class="boomImg" src="txt-gameover.webp" alt="GAME OVER">
  ${route?`<div class="heroines"><img src="${{H:"hinata",S:"shiori",R:"reika"}[route]}-angry.jpg" alt="" style="width:min(150px,34vw,15dvh)"></div>`:""}
  <div class="card" style="margin-top:6px;padding:14px 18px"><div class="small">死亡理由 ${isNew?"／ 図鑑に新規登録！":""}</div>
  <h2>「${esc(death.name)}」</h2><p style="font-size:20px;font-weight:700">${esc(death.reaction)}</p>
