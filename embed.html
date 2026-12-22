@@ -143,6 +143,25 @@ ${known?`<p>これは、限りなくリアルを追求した恋愛ゲームで�
 <p>ただし、どこかに<b>何も選ばず時間切れになることが正解</b>の問題が、各ルートに1問だけある。</p>
 <p>操作：クリック／タップ、またはキーボードの<b>1・2・3</b>。死亡理由は図鑑に登録される。全64種類。</p>`:""}
 <div class="menu"><button class="big primary" onclick="showTitle()"><img class="txtImg" src="txt-totitle.webp" alt="タイトルへ"></button></div></div></section>`}
+function achievements(){
+ const rows=[["ひなた クリア",!!save.clears.H],["しおり クリア",!!save.clears.S],["麗華 クリア",!!save.clears.R],
+ ["恋愛の達人（なぜか生存）― 死亡0回クリア",save.noDeath],["死亡理由図鑑コンプリート",save.discovered.length>=64],
+ ["累計10回死亡",save.totalDeaths>=10],["累計50回死亡",save.totalDeaths>=50]];
+ const rewards=[["H","hinata","ひなた"],["S","shiori","しおり"],["R","reika","麗華"]];
+ app.innerHTML=`<section class="stage"><div class="bg"></div><div class="card"><h2><img class="txtImg" src="txt-achieve.webp" alt="実績・ご褒美"></h2><div class="grid">
+ ${rows.map(r=>`<div class="item ${r[1]?"":"locked"}">${r[1]?"":""} <b>${r[0]}</b></div>`).join("")}</div>
+ <h2 style="margin-top:22px">隠し称号（同じ死亡理由を連続3回）</h2><div class="grid">
+ ${Object.entries(HIDDEN_TITLES).map(([id,t])=>{const got=save.titles&&save.titles.includes(id);return `<div class="item ${got?"":"locked"}"><b>${got?t[0]:"？？？"}</b>${got?`<div class="small">${t[1]}</div>`:""}</div>`}).join("")}</div>
+ <h2 style="margin-top:22px">ご褒美イラスト</h2>
+ <div style="display:flex;gap:10px;justify-content:center">
+ ${rewards.map(r=>save.clears[r[0]]
+   ?`<figure style="margin:0;text-align:center"><img src="reward-${r[1]}.jpg" alt="${r[2]}" style="height:auto;width:min(260px,28vw);aspect-ratio:4/3;object-fit:cover;object-position:center;border-radius:14px;border:3px solid #2b1230"><figcaption><b>${r[2]}</b></figcaption></figure>`
+   :`<figure style="margin:0;text-align:center"><div style="height:min(38dvh,380px);width:min(260px,28vw);aspect-ratio:4/3;background:#2b1230;color:#fff;border-radius:14px;border:3px solid #2b1230;display:grid;place-items:center;font-size:34px"></div><figcaption><b>？？？</b></figcaption></figure>`).join("")}
+ </div>
+ <div class="menu"><button class="big primary" onclick="showTitle()"><img class="txtImg" src="txt-totitle.webp" alt="タイトルへ"></button><button class="big" id="resetSave">実績をリセット</button></div></div></section>`;
+ let armed=false;$("#resetSave").onclick=e=>{if(!armed){armed=true;e.target.textContent="ほんとに全部消す？";return}
+  save={discovered:[],totalDeaths:0,clears:{},noDeath:false,knownCorrect:[],skipKnown:false,titles:[],streak:{id:null,n:0}};persist();showTitle()};
+}
 function catalog(){
  const all=[{id:"TIMEOUT",name:"優柔不断な男は嫌い",reaction:"「優柔不断な男は嫌い！」",route:"共通"}];
  for(const r of["H","S","R"])for(const q of DATA.routes[r])for(const c of q.choices)if(!c.correct)all.push({...c,route:HEROINES[r].short});
