@@ -164,22 +164,40 @@ function showCurrent(){
  while(run.index<10&&save.skipKnown&&save.totalDeaths>=10&&save.knownCorrect.includes(DATA.routes[run.route][run.index].id))run.index++;
  if(run.index>=10){ending();return}
  showQuestion(DATA.routes[run.route][run.index],run.route,`第${run.index+1}問／10`)}
+function typeLine(el,text,done){
+ let i=0,finished=false;el.textContent="";
+ const iv=setInterval(()=>{i++;el.textContent=text.slice(0,i);if(i>=text.length)finish()},16);
+ const finish=()=>{if(finished)return;finished=true;clearInterval(iv);el.textContent=text;done()};
+ return ()=>{if(!finished)finish();else return true};
+}
 function showQuestion(q,route,label){
  stopTimer();
  const choices=(route&&run.retry)?shuffle(q.choices):q.choices;
- run.current={q,route,choices,locked:false,started:performance.now(),beep2:false,beep1:false};
+ run.current={q,route,choices,locked:true,started:performance.now(),beep2:false,beep1:false};
  const hero=route?HEROINES[route]:null;
+ const pre=q.pre||[];
+ const lines=[...pre.slice(0,-1)];
+ if(route&&INNER[route][run.index])lines.push(INNER[route][run.index]);
+ if(pre.length)lines.push(pre[pre.length-1]);
  run.lastScene=q.scene;app.innerHTML=`<section class="stage" id="stage">${sceneBg(q.scene)}${topBar(label)}
  <div class="sceneLabel">${esc(q.scene||"")}</div>
  ${route?`<div class="char">${charSVG(route,"normal")}</div>`:`<div class="center" style="padding-top:90px"><div style="font-size:90px;color:#2b1230">…</div></div>`}
- <div class="panel"><span class="name">${hero?hero.name:"主人公"}</span>
- ${route?`<div class="sceneText">${esc(INNER[route][run.index]||"")}　<span style="color:#ff2e7e">${"♥".repeat(run.index+1)}</span></div>`:""}
- ${(q.pre||[]).map((t,i)=>i<q.pre.length-1?`<div class="sceneText">${esc(t)}</div>`:`<div class="dialogue">${esc(t)}</div>`).join("")}
- <div class="choices">${choices.map((c,i)=>`<button class="choice" data-i="${i}"><span class="key">${i+1}</span>${esc(c.text)}</button>`).join("")}</div>
+ <div class="panel" id="panel"><span class="name">${hero?hero.name:"主人公"}</span>
+ ${route?`<div class="sceneText"><span style="color:#ff2e7e">${"♥".repeat(run.index+1)}</span></div>`:""}
+ <div class="dialogue" id="line"></div>
+ <div class="choices" id="choices" style="display:none">${choices.map((c,i)=>`<button class="choice" data-i="${i}"><span class="key">${i+1}</span>${esc(c.text)}</button>`).join("")}</div>
  </div></section>`;
  bindMute();
- document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>answer(choices[+b.dataset.i]));
- timerId=setInterval(tick,20);tick();
+ let li=0,skip=null,auto=null;
+ const showChoices=()=>{run.nextAction=null;$("#panel").onclick=null;
+  $("#choices").style.display="";run.current.locked=false;run.current.started=performance.now();
+  document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>answer(choices[+b.dataset.i]));
+  timerId=setInterval(tick,20);tick()};
+ const advance=()=>{clearTimeout(auto);li++;if(li>=lines.length)showChoices();else play()};
+ const play=()=>{skip=typeLine($("#line"),lines[li],()=>{auto=setTimeout(advance,450)})};
+ const tap=()=>{if(skip&&skip()===true)advance()};
+ $("#panel").onclick=tap;run.nextAction=tap;
+ if(lines.length)play();else showChoices();
 }
 function tick(){
  if(!run||!run.current||run.current.locked)return;
@@ -212,7 +230,8 @@ function reaction(route,text,next){
  <div class="panel"><span class="name">${hero?hero.name:"？？？"}</span><div class="dialogue">${esc(text)}</div>
  <div class="choices"><button class="choice" id="nextBtn"><img class="txtImg" src="txt-next.webp" alt="次へ"></button></div></div></section>`;
  bindMute();let done=false;const go=()=>{if(!done){done=true;next()}};
- $("#nextBtn").onclick=go;setTimeout(go,3400);run.nextAction=go;
+ const dlg=document.querySelector(".dialogue");const skipR=typeLine(dlg,text,()=>setTimeout(go,900));
+ const tapR=()=>{if(skipR()===true)go()};$("#nextBtn").onclick=tapR;run.nextAction=tapR;
 }
 function nextQuestion(){run.retry=false;run.index++;if(run.index>=10)ending();else showCurrent()}
 function gameOver(route,death){
