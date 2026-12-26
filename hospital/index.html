@@ -758,13 +758,25 @@ function applyState(s) {
   if ((phase === "roundEnd" || phase === "matchEnd") && prevPhase === "playing") showResult();
   renderHud();
 }
+let lastJoinAutoRetryAt = 0;
+const PEER_OPTS = {
+  config: {
+    iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun.cloudflare.com:3478" },
+      { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+    ],
+  },
+};
 $("createBtn").onclick = () => {
   audio();
   mode = "host"; hostName = myName(); guestJoined = false;
   roomCode = randCode();
   if (peer) { try { peer.destroy(); } catch (e) {} peer = null; conn = null; }
   setStatus("部屋を作成中…");
-  peer = new Peer("koya-hosp3-" + roomCode.toLowerCase());
+  peer = new Peer("koya-hosp3-" + roomCode.toLowerCase(), PEER_OPTS);
   peer.on("open", () => {
     $("roomInfo").style.display = "block";
     $("roomCode").textContent = roomCode;
@@ -809,10 +821,27 @@ $("joinBtn").onclick = () => {
   mode = "guest"; roomCode = code; guestName = myName();
   if (peer) { try { peer.destroy(); } catch (e) {} peer = null; conn = null; }
   setStatus("接続中…");
-  peer = new Peer();
+  let joinOpened = false, joinRetried = false;
+  const joinTimer = setTimeout(() => {
+    if (joinOpened) return;
+    if (!joinRetried && Date.now() - lastJoinAutoRetryAt > 60000) {
+      joinRetried = true;
+      lastJoinAutoRetryAt = Date.now();
+      setStatus("接続が遅いので、もう一度試してる…");
+      $("joinBtn").click();
+      return;
+    }
+    setStatus("接続できなかった。ホストが部屋を開いたままか、コードが合っているか確認して、もう一度押してね");
+  }, 20000);
+  peer = new Peer(undefined, PEER_OPTS);
   peer.on("open", () => {
     conn = peer.connect("koya-hosp3-" + code.toLowerCase(), { reliable: true });
+    conn.on("iceStateChanged", st => {
+      if (!joinOpened) setStatus("接続中…（" + st + "）");
+    });
     conn.on("open", () => {
+      joinOpened = true;
+      clearTimeout(joinTimer);
       conn.send({ type: "join", name: guestName });
       $("roomInfo").style.display = "block";
       $("roomCode").textContent = roomCode;
